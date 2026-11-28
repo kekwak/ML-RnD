@@ -1,0 +1,19 @@
+run_name: baseline_frac20
+seed: 42
+
+n_splits: 5
+folds: [0]
+train_frac: 0.2
+
+text_column: comment_text
+label_columns: ['toxic', 'severe_toxic', 'obscene', 'threat', 'insult', 'identity_hate']
+
+train_csv_path: data/train.csv
+test_csv_path: data/test.csv
+
+vectorizer:
+  class: sklearn.feature_extraction.text.TfidfVectorizer
+  # params:
+clf_model:
+  class: sklearn.linear_model.LogisticRegression
+  # params:
