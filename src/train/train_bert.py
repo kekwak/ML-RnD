@@ -33,6 +33,7 @@ def main():
     EPOCHS = config['train']['epochs']
     LR = config['train']['lr']
     POS_WEIGHT = config['train']['pos_weight']
+    SAVE_MODEL = config['train'].get('save_model', False)
 
     logger.info('Reading data')
     df = pd.read_csv(TRAIN_CSV_PATH)
@@ -100,6 +101,9 @@ def main():
 
         logger.info(f'Fold {fold} making test predictions')
         test_pred += predict(model, test_loader) / len(folds)
+
+        if SAVE_MODEL:
+            model.save_pretrained(f'{RUN_PATH}/model_fold{fold}')
 
     save_results(RUN_PATH, config, df, test_df, oof_pred, test_pred, oof_idx, fold_metrics)
 

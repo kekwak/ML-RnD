@@ -43,7 +43,17 @@ def setup_run():
 def get_folds(df, config):
     mskf = MultilabelStratifiedKFold(n_splits=config['n_splits'], shuffle=True, random_state=config['seed'])
     folds = config.get('folds') or range(config['n_splits'])
-    return [(fold, idx) for fold, idx in enumerate(mskf.split(df, df[config['label_columns']])) if fold in folds]
+    train_frac = config.get('train_frac', 1)
+    rng = np.random.RandomState(config['seed'])
+
+    result = []
+    for fold, (train_idx, val_idx) in enumerate(mskf.split(df, df[config['label_columns']])):
+        if fold not in folds:
+            continue
+        if train_frac < 1:
+            train_idx = np.sort(rng.choice(train_idx, int(len(train_idx) * train_frac), replace=False))
+        result.append((fold, (train_idx, val_idx)))
+    return result
 
 def evaluate_fold(val_df, val_pred, label_columns):
     pred_val_df = pd.DataFrame(val_pred, columns=label_columns)
